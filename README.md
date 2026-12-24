@@ -4,6 +4,8 @@
 
 A personal assistant that remembers what you told it, uses tools, asks before doing anything it cannot undo, and says "I don't know" when it has no source. An eval suite measures each of those behaviours on every push.
 
+**[See it in the browser](https://laapsuss.github.io/jarvis-agent/)**: approve or reject a recorded run, and see what breaks when a safety layer is removed. The page is rebuilt from real runs on every push.
+
 ```bash
 git clone https://github.com/Laapsuss/jarvis-agent && cd jarvis-agent
 uv run jarvis demo

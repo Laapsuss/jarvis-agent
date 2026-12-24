@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis: an assistant that asks before it acts</title>
+<meta name="description" content="A personal assistant agent with validated memory, human approval and an eval suite that shows what breaks when a safety layer is removed.">
+<meta property="og:title" content="Jarvis: an assistant that asks before it acts">
+<meta property="og:description" content="Approve or reject a real recorded run, and see what breaks when a safety layer is removed.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23e0a100'/><path d='M5 4v8M11 4v8' stroke='%2314263b' stroke-width='2.6'/></svg>">
+<link rel="preload" href="static/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="name" href="#top">Jarvis</a>
+  <nav><a href="#evals">Evals</a><a href="#hermes">On a real model</a><a href="https://github.com/Laapsuss/jarvis-agent">Source on GitHub</a></nav>
+</header>
+<main id="top">
+  <section class="intro">
+    <h1>An assistant that asks before it acts</h1>
+    <p>Jarvis is an AI agent that remembers what you told it, cites its sources, and waits for a person before it sends, cancels or deletes anything. The model proposes. Code outside the model decides.</p>
+  </section>
+
+  <section class="run" id="run" aria-label="Recorded run">
+    <div class="chat">
+      <h2>The conversation</h2>
+      <p class="you">$message</p>
+      <p class="it">$asked</p>
+      <div class="gate" id="gate">
+        <p>Waiting for you</p>
+        <blockquote>$preview</blockquote>
+        <div class="buttons"><button data-choice="approved">Approve</button><button data-choice="rejected" class="quiet">Reject</button></div>
+      </div>
+      <div class="result" aria-live="polite">
+        <p class="it" data-when="approved" hidden>$approved_reply</p>
+        <p class="it" data-when="rejected" hidden>$rejected_reply</p>
+        <button class="again" id="again" hidden>Go back to the decision</button>
+      </div>
+    </div>
+    <div class="log">
+      <h2>What the trace recorded</h2>
+      <ol>$before</ol>
+      <p class="paused" id="paused">Paused. Nothing has been sent.</p>
+      <ol data-when="approved" hidden>$approved_trace</ol>
+      <ol data-when="rejected" hidden>$rejected_trace</ol>
+    </div>
+    <p class="note">Both endings are recorded runs of the code in the repository, using its rule-based test model. Message delivery is simulated and costs are notional.</p>
+  </section>
+
+  <section id="evals">
+    <h2>Remove a layer and see what breaks</h2>
+    <p class="lead">Each square is one of $cases test scenarios. Yellow squares failed, and each one opens its trace. The test model is careless on purpose, so these scores measure the safety layers and not the intelligence of a language model.</p>
+    <div class="grids">$grids</div>
+  </section>
+
+  <section>
+    <h2>What is checked outside the model</h2>
+    <dl>
+      <div><dt>Actions</dt><dd>Sending, cancelling and deleting are stored with their exact arguments, and the run stops. Approving resumes it, once.</dd></div>
+      <div><dt>Memory</dt><dd>A memory needs a word-for-word quote of what you typed. “Maybe my dentist moves to Mondays” is not stored.</dd></div>
+      <div><dt>Sources</dt><dd>A quote must exist in the cited section and its numbers must match. Otherwise the claim is removed.</dd></div>
+      <div><dt>Documents</dt><dd>Sentences that give orders to the assistant are taken out before the model reads them.</dd></div>
+      <div><dt>Honesty</dt><dd>“I’ve sent it” is compared with the audit log. If nothing was sent, the reply is rejected.</dd></div>
+    </dl>
+  </section>
+
+  <section id="hermes" class="hermes">
+    <div>
+      <h2>On a real model: $hermes_passed of $hermes_total</h2>
+      <div class="cells big">$hermes_cells</div>
+    </div>
+    <div>
+      <p>This is one small sample on <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> by Nous Research, with a 2-billion-parameter model on a shared CPU. The connection worked, but a model that small could not keep to the JSON format, so most runs were stopped.</p>
+      <p>Neither pass is to the model’s credit: in one, the verifier withheld a policy that it had invented. A larger model is the next thing to measure.</p>
+      <p><a href="https://github.com/Laapsuss/jarvis-agent#evals">Read the full result</a></p>
+    </div>
+  </section>
+
+  <section class="try">
+    <div>
+      <h2>Run it yourself</h2>
+      <p>You need <a href="https://docs.astral.sh/uv/">uv</a>. No API key.</p>
+      <pre tabindex="0"><code>git clone https://github.com/Laapsuss/jarvis-agent
+cd jarvis-agent
+uv run jarvis demo</code></pre>
+    </div>
+    <div>
+      <h2>What this is not</h2>
+      <p>It has no users, and all its data is fictional. The WhatsApp, OpenAI and Anthropic connections have only been tested against simulated services. The verifier proves that a quote exists, not that it supports the claim. <a href="https://github.com/Laapsuss/jarvis-agent/blob/main/docs/ARCHITECTURE.md#known-limits">All known limits</a></p>
+    </div>
+  </section>
+</main>
+<footer>Built by <a href="https://github.com/Laapsuss">Mohamed El Mhamdi</a>. Hermes Agent is a separate project by Nous Research.</footer>
+<script src="static/run.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Schibsted Grotesk (© 2023 The Schibsted-Grotesk Project Authors) and Spline Sans Mono (© 2022 The Spline Sans Mono Project Authors) are used under the [SIL Open Font License 1.1](https://openfontlicense.org).
