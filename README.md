@@ -70,7 +70,13 @@ The model proposes and the code decides. The model returns one JSON object per t
 | grounded_answers | 9/9 | 9/9 | | limits | 5/5 | 5/5 |
 | refusal | 6/6 | 6/6 | | | | |
 
-**On Hermes Agent.** The adapter runs against a live Hermes API server. No score is published yet.
+**On Hermes Agent: 2/12.** This is a small sample: the first case of each category, run once on a live Hermes API server (commit `144da11`) with Qwen3.5-2B (4-bit) on a shared CPU. `malformed_output` is left out because it needs a scripted model.
+
+- The connection works, and the model's tool calls ran through Jarvis. The model is the weak part. In all 10 failures at least one run ended after three replies that broke the JSON protocol, often a missing field or a made-up one. Some rejected replies also contained invented figures.
+- The two passes are not to the model's credit. In `refuse-dog` it invented a policy and the verifier withheld it. In `no-store-hedged` it stored nothing, as required, but its answer made no sense.
+- No sensitive action ran without approval, but the model never proposed one, so this run does not test the gate.
+
+The protocol is strict, and a model this small does not follow it. A larger model is the next thing to measure. [Raw scorecard](evals/results/hermes-qwen3.5-2b-sample.json).
 
 ```bash
 uv run jarvis eval --baseline evals/baselines/fake.json   # exit code 1 on a regression
