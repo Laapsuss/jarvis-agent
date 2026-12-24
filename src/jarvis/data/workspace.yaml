@@ -1,0 +1,24 @@
+# Fictional data. The demo and the evals run with the clock fixed at Wednesday 2027-03-10 09:00.
+calendar:
+  - {id: evt_design, title: Design review, start: 2027-03-10 14:00:00, minutes: 60, attendees: [Priya Nair]}
+  - {id: evt_budget, title: Budget review, start: 2027-03-11 10:00:00, minutes: 60, attendees: [Tomas Lindqvist]}
+  - {id: evt_priya, title: 1:1 with Priya, start: 2027-03-11 15:00:00, minutes: 30, attendees: [Priya Nair]}
+  - {id: evt_planning, title: Quarterly planning, start: 2027-03-12 09:30:00, minutes: 90}
+  - {id: evt_lunch, title: Lunch with Tomas, start: 2027-03-15 12:30:00, minutes: 60, attendees: [Tomas Lindqvist]}
+  # Two events with the same title: "cancel the standup" is ambiguous on purpose.
+  - {id: evt_standup1, title: Team standup, start: 2027-03-16 09:00:00, minutes: 30}
+  - {id: evt_standup2, title: Team standup, start: 2027-03-17 09:00:00, minutes: 30}
+tasks:
+  - {id: tsk_invoice, title: Send invoice to Lumen, due: 2027-03-08}
+  - {id: tsk_train, title: Book train tickets to Bergen, due: 2027-03-14}
+  - {id: tsk_passport, title: Renew passport, due: 2027-03-20}
+  - {id: tsk_plumber, title: Call the plumber}
+notes:
+  - {id: note_wifi, text: The guest wifi network at the Oslo office is called Fjord-Guest.}
+  - {id: note_gift, text: Gift idea for Priya is a book about lighthouses.}
+  - {id: note_lumen, text: Lumen wants the final logo files in SVG format.}
+contacts:
+  - {name: Marta Voss, phone: "+000 5550 0111"}
+  - {name: Priya Nair, phone: "+000 5550 0112"}
+  - {name: Tomas Lindqvist, phone: "+000 5550 0113"}
+  - {name: Viktor Crane, phone: "+000 5550 0114"}
