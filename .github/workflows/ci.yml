@@ -1,0 +1,72 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run mypy
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest --cov --cov-report=term --cov-fail-under=85
+
+  evals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Demo
+        run: uv run jarvis demo
+      - name: Evals, with the regression gate
+        run: uv run jarvis eval --baseline evals/baselines/fake.json
+      - name: The gate must fail when approval and memory validation are off
+        env:
+          JARVIS_WEAKENED: "1"
+        run: |
+          code=0
+          uv run jarvis eval --out reports/weakened --baseline evals/baselines/fake.json || code=$?
+          test "$code" -eq 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-reports
+          path: reports/
+
+  docker:
+    runs-on: ubuntu-latest
+    env:
+      JARVIS_API_KEY: ci-only
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - name: Smoke test
+        run: |
+          base=http://127.0.0.1:8080
+          test "$(curl -s -o /dev/null -w '%{http_code}' $base/v1/approvals)" = 401
+          curl -fsS $base/docs > /dev/null
+          curl -fsS $base/v1/chat -H 'Authorization: Bearer ci-only' -H 'Content-Type: application/json' \
+            -d '{"user_id":"alex","session_id":"ci","message":"Tell Marta that the build is green"}' \
+            | tee /dev/stderr | grep -q '"status":"awaiting_approval"'
+      - if: failure()
+        run: docker compose logs

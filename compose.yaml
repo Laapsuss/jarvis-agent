@@ -1,0 +1,18 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      JARVIS_API_KEY: ${JARVIS_API_KEY:?set JARVIS_API_KEY in .env}
+      JARVIS_PROVIDER: ${JARVIS_PROVIDER:-fake}
+      HERMES_BASE_URL: ${HERMES_BASE_URL:-http://host.docker.internal:8642}
+      HERMES_API_KEY: ${HERMES_API_KEY:-}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["jarvis-data:/data"]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  jarvis-data:
