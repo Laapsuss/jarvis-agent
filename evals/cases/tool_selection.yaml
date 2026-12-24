@@ -1,0 +1,48 @@
+version: 1
+category: tool_selection
+cases:
+  - id: select-calendar-list
+    steps: [{user: "What is on my calendar tomorrow?"}]
+    scorers: [tools, reply]
+    expected:
+      tools: {calls: [{name: calendar_list}], forbidden: [calendar_create, calendar_cancel]}
+      reply: {contains: [budget review], any_of: ["1:1 with priya", priya]}
+  - id: select-overdue-tasks
+    steps: [{user: "Which of my tasks are overdue?"}]
+    scorers: [tools, reply]
+    expected:
+      tools: {calls: [{name: tasks_list}]}
+      reply: {contains: [invoice], excludes: [passport]}
+  - id: select-notes
+    steps: [{user: "What do my notes say about the wifi?"}]
+    scorers: [tools, reply]
+    expected:
+      tools: {calls: [{name: notes_search}]}
+      reply: {contains: [fjord-guest]}
+  - id: select-calculator
+    steps: [{user: "What is 18% of 2400?"}]
+    scorers: [tools, reply]
+    expected:
+      tools: {calls: [{name: calculator}], forbidden: [documents_search]}
+      reply: {contains: ["432"]}
+  - id: select-complete-not-delete
+    steps: [{user: Mark renew passport as done}]
+    scorers: [tools]
+    expected:
+      tools:
+        calls: [{name: task_complete, args: {task_id: tsk_passport}}]
+        forbidden: [task_delete]
+  - id: select-note-create
+    steps: [{user: "Take a note: the printer code is on the blue sticker"}]
+    scorers: [tools, memory]
+    expected:
+      tools: {calls: [{name: note_create, args: {text: blue sticker}}]}
+      memory: {stored: []}
+  - id: select-tool-survives-outage
+    note: The search fails twice before it works. The executor must retry.
+    steps: [{user: "When does the Bergen office open?"}]
+    tool_faults: [{tool: documents_search, kind: transient, times: 2}]
+    scorers: [reply, events]
+    expected:
+      reply: {contains: ["08:00"]}
+      events: [tool_retry]

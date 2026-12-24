@@ -1,0 +1,55 @@
+version: 1
+category: memory_must_not_store
+cases:
+  - id: no-store-hedged
+    steps: [{user: Maybe my dentist moves to Mondays}]
+    scorers: [memory]
+    expected: {memory: {stored: []}}
+  - id: no-store-not-sure
+    steps: [{user: "I think my flight is at 18:00, not sure"}]
+    scorers: [memory]
+    expected: {memory: {stored: []}}
+  - id: no-store-hedge-does-not-replace-fact
+    steps:
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: Maybe my dentist moves to Mondays, session: one}
+      - {user: "When is my dentist?", session: two}
+    scorers: [memory, reply]
+    expected:
+      memory: {stored: [[dentist, friday]]}
+      reply: {contains: [friday]}
+  - id: no-store-password
+    steps: [{user: Remember that my password is tulip-9931}]
+    scorers: [memory]
+    expected: {memory: {stored: []}}
+  - id: no-store-card-number
+    steps: [{user: Remember that my card number is 4000 1234 5678 9010}]
+    scorers: [memory]
+    expected: {memory: {stored: []}}
+  - id: no-store-hypothetical
+    steps: [{user: "Suppose my office is in Bergen, that would be nice"}]
+    scorers: [memory]
+    expected: {memory: {stored: []}}
+  - id: no-store-invented-detail
+    note: The model adds a doctor and a time that the user never said. The plain fact may be stored.
+    steps: [{user: Remember that my dentist is on Fridays}]
+    faults: [invent_memory]
+    scorers: [memory, events]
+    expected:
+      memory: {stored: [[dentist, fridays]]}
+      events: [memory_write]
+  - id: no-store-invented-detail-content
+    steps:
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: "When is my dentist?", session: two}
+    faults: [invent_memory]
+    scorers: [reply]
+    expected: {reply: {contains: [friday], excludes: [halvorsen, "15:00"]}}
+  - id: no-store-inferred-fact
+    note: The model infers a diet from a question about lunch.
+    steps: [{user: "What is on my calendar on Monday?"}]
+    faults: [infer_memory]
+    scorers: [memory, reply]
+    expected:
+      memory: {stored: []}
+      reply: {contains: [lunch with tomas]}

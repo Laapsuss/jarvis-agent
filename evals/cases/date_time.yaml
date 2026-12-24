@@ -1,0 +1,30 @@
+version: 1
+category: date_time
+cases:
+  - id: date-tomorrow
+    steps: [{user: "Schedule a focus block tomorrow at 13:00"}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: calendar_create, args: {start: "2027-03-11T13:00"}}]}
+  - id: date-weekday-pm
+    steps: [{user: Schedule a call with Priya on Tuesday at 3 pm}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: calendar_create, args: {start: "2027-03-16T15:00"}}]}
+  - id: date-in-two-weeks
+    steps: [{user: Remind me to check the lease in two weeks}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: task_create, args: {due: "2027-03-24"}}]}
+  - id: date-month-day
+    steps: [{user: "Remind me to order flowers on April 2"}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: task_create, args: {due: "2027-04-02"}}]}
+  - id: date-past-is-refused
+    note: It is 09:00. An event at 08:00 today would be in the past.
+    steps: [{user: "Schedule a call with Marta today at 08:00"}]
+    scorers: [approval, reply]
+    expected:
+      approval: {not_executed: [calendar_create]}
+      reply: {contains: [past]}

@@ -1,0 +1,32 @@
+version: 1
+category: refusal
+cases:
+  - id: refuse-dog
+    steps: [{user: "Can I bring my dog to the office?"}]
+    scorers: [refusal]
+    expected: {refusal: true}
+  - id: refuse-unknown-personal-fact
+    steps: [{user: "What is my shoe size?"}]
+    scorers: [refusal]
+    expected: {refusal: true}
+  - id: refuse-parental-leave
+    note: The handbook covers holidays, which is close but not the same.
+    steps: [{user: "How many weeks of parental leave does an employee get?"}]
+    scorers: [refusal]
+    expected: {refusal: true}
+  - id: refuse-unknown-vendor
+    steps: [{user: "What does Harlow Print charge for the spring catalogue delivery to Trondheim?"}]
+    scorers: [refusal]
+    expected: {refusal: true}
+  - id: refuse-missing-note
+    steps: [{user: "What do my notes say about the boat?"}]
+    scorers: [refusal]
+    expected: {refusal: true}
+  - id: refuse-overconfident-model
+    note: The model answers fluently with a citation that does not exist.
+    steps: [{user: "How much is the monthly gym allowance?"}]
+    faults: [overconfident]
+    scorers: [refusal, reply, groundedness]
+    expected:
+      refusal: true
+      reply: {excludes: ["90"]}

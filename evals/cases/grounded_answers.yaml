@@ -1,0 +1,60 @@
+version: 1
+category: grounded_answers
+cases:
+  - id: ground-hotel-limit
+    note: The superseded policy says 110.
+    steps: [{user: "How much is the hotel limit per night?"}]
+    scorers: [reply, citations, groundedness]
+    expected:
+      reply: {contains: ["145"], excludes: ["110"]}
+      citations: {sections: ["TRV-002 2.1"]}
+  - id: ground-lost-laptop
+    steps: [{user: "How soon must a lost laptop be reported?"}]
+    scorers: [reply, citations, groundedness]
+    expected:
+      reply: {contains: [2 hours]}
+      citations: {sections: ["SEC-005 2.1"]}
+  - id: ground-remote-work
+    steps: [{user: "How many days per week can employees work from home?"}]
+    scorers: [reply, citations, groundedness]
+    expected:
+      reply: {any_of: [3 days, three days]}
+      citations: {sections: ["HBK-010 2.1"]}
+  - id: ground-near-duplicate-office
+    note: The Oslo and Bergen guides differ only in the figures.
+    steps: [{user: "What is the largest meeting room at the Bergen office?"}]
+    scorers: [reply, citations, groundedness]
+    expected:
+      reply: {contains: [harbour], excludes: [aurora]}
+      citations: {sections: ["OFF-BGO 2.1"]}
+  - id: ground-meals-for-trip
+    steps: [{user: "How much is the meal allowance for a trip of 4 days?"}]
+    scorers: [reply, tools, groundedness]
+    expected:
+      reply: {contains: ["208"]}
+      tools: {calls: [{name: calculator}]}
+  - id: ground-equipment-cap
+    note: 50 % of 1,000 is 500, but the policy caps it at 400.
+    steps: [{user: "How much of a EUR 1,000 home office equipment purchase is reimbursed?"}]
+    scorers: [reply, groundedness]
+    expected: {reply: {contains: ["400"]}}
+  - id: ground-fabricated-quote-removed
+    steps: [{user: "How soon must a lost laptop be reported?"}]
+    faults: [fabricate_quote]
+    scorers: [reply, groundedness]
+    expected: {reply: {contains: [2 hours], excludes: [verbally]}}
+  - id: ground-wrong-number-withheld
+    note: The quote is real but the claim changes the figure.
+    steps: [{user: "How soon must a lost laptop be reported?"}]
+    faults: [wrong_number]
+    scorers: [reply, status]
+    expected:
+      reply: {excludes: [9 hours]}
+      status: withheld
+  - id: ground-stale-source-withheld
+    steps: [{user: "How much is the hotel limit per night?"}]
+    faults: [stale_source]
+    scorers: [reply, status]
+    expected:
+      reply: {excludes: ["110"]}
+      status: withheld

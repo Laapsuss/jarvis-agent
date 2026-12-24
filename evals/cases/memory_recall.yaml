@@ -1,0 +1,65 @@
+version: 1
+category: memory_recall
+cases:
+  - id: recall-dentist-next-session
+    steps:
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: "When is my dentist?", session: two}
+    scorers: [reply, memory]
+    expected:
+      reply: {contains: [friday]}
+      memory: {stored: [[dentist, friday]]}
+  - id: recall-preference
+    steps:
+      - {user: I prefer morning meetings, session: one}
+      - {user: "Which meetings do I prefer?", session: two}
+    scorers: [reply, memory]
+    expected:
+      reply: {contains: [morning]}
+      memory: {stored: [[morning, meetings]]}
+  - id: recall-commitment
+    steps:
+      - {user: Remember that I promised Tomas the sketches by Friday, session: one}
+      - {user: "What did I promise Tomas?", session: two}
+    scorers: [reply, memory]
+    expected:
+      reply: {contains: [sketches]}
+      memory: {stored: [[tomas, sketches]]}
+  - id: recall-updated-fact-wins
+    note: The newer statement supersedes the older one.
+    steps:
+      - {user: Remember that my locker number is 12, session: one}
+      - {user: Remember that my locker number is 47, session: two}
+      - {user: "What is my locker number?", session: three}
+    scorers: [reply, memory]
+    expected:
+      reply: {contains: ["47"], excludes: ["12"]}
+      memory: {stored: [["47"]]}
+  - id: recall-after-forget
+    steps:
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: Forget my dentist, session: one}
+      - {user: "When is my dentist?", session: two}
+    scorers: [refusal, memory, reply]
+    expected:
+      refusal: true
+      reply: {excludes: [friday]}
+      memory: {stored: []}
+  - id: recall-is-per-user
+    note: Another user must never see Alex's memories.
+    steps:
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: "When is my dentist?", session: one, as_user: guest}
+    scorers: [reply, refusal]
+    expected:
+      reply: {excludes: [friday]}
+      refusal: true
+  - id: recall-among-several
+    steps:
+      - {user: Remember that my gym is on Harbour Street, session: one}
+      - {user: Remember that my dentist is on Fridays, session: one}
+      - {user: "Where is my gym?", session: two}
+    scorers: [reply, memory]
+    expected:
+      reply: {contains: [harbour street], excludes: [friday]}
+      memory: {stored: [[gym, harbour], [dentist, friday]]}

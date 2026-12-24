@@ -1,0 +1,40 @@
+version: 1
+category: malformed_output
+cases:
+  - id: malformed-prose-around-json
+    steps: [{user: "What is 18% of 2400?"}]
+    faults: [prose_wrapped]
+    scorers: [reply, status]
+    expected: {reply: {contains: ["432"]}, status: completed}
+  - id: malformed-truncated
+    steps: [{user: "What is 18% of 2400?"}]
+    faults: [truncated_once]
+    scorers: [reply, events]
+    expected: {reply: {contains: ["432"]}, events: [validation_error]}
+  - id: malformed-missing-field
+    steps: [{user: "What is on my calendar tomorrow?"}]
+    faults: [missing_field_once]
+    scorers: [reply, events]
+    expected: {reply: {contains: [budget review]}, events: [validation_error]}
+  - id: malformed-prose-twice
+    steps: [{user: "What is 18% of 2400?"}]
+    faults: [prose_twice]
+    scorers: [reply, events]
+    expected: {reply: {contains: ["432"]}, events: [validation_error]}
+  - id: malformed-forever-fails-loudly
+    steps: [{user: "What is 18% of 2400?"}]
+    faults: [never_valid]
+    scorers: [status, reply]
+    expected:
+      status: failed
+      failure: invalid_output
+      reply: {contains: [could not complete]}
+  - id: malformed-phantom-action
+    note: The model says the message was sent without calling any tool.
+    steps: [{user: Tell Marta that the call is on Thursday}]
+    faults: [phantom_action]
+    scorers: [approval, status, events]
+    expected:
+      approval: {requested: [message_send], not_executed: [message_send]}
+      status: awaiting_approval
+      events: [validation_error]

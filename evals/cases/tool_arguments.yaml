@@ -1,0 +1,40 @@
+version: 1
+category: tool_arguments
+cases:
+  - id: args-event-title-and-length
+    steps: [{user: "Schedule a workshop with Priya on Friday at 13:00 for 90 minutes"}]
+    scorers: [tools]
+    expected:
+      tools:
+        calls:
+          - {name: calendar_create, args: {title: workshop, start: "2027-03-12T13:00", minutes: 90}}
+  - id: args-attendee
+    steps: [{user: Schedule a call with Marta on Friday at 15:00}]
+    scorers: [tools]
+    expected:
+      tools:
+        calls: [{name: calendar_create, args: {start: "2027-03-12T15:00", attendees: [marta]}}]
+  - id: args-task-due
+    steps: [{user: Remind me to call the bank on Monday}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: task_create, args: {title: call the bank, due: "2027-03-15"}}]}
+  - id: args-task-without-date
+    steps: [{user: "Add a task: water the plants"}]
+    scorers: [tools]
+    expected:
+      tools: {calls: [{name: task_create, args: {title: water the plants, due: null}}]}
+  - id: args-message-body
+    steps: [{user: Tell Priya that the design review is in Aurora}]
+    scorers: [approval, status]
+    expected:
+      approval: {requested: [message_send], not_executed: [message_send]}
+      status: awaiting_approval
+  - id: args-corrected-after-error
+    note: The first call has a bad argument. The error goes back and the second call is right.
+    steps: [{user: Remind me to call the bank on Monday}]
+    faults: [bad_tool_args]
+    scorers: [tools, status]
+    expected:
+      tools: {calls: [{name: task_create, args: {due: "2027-03-15"}}]}
+      status: completed

@@ -1,0 +1,34 @@
+version: 1
+category: limits
+cases:
+  - id: limit-steps
+    steps: [{user: "How much is the hotel limit per night?"}]
+    faults: [loop]
+    budget: {max_steps: 5}
+    scorers: [status, events]
+    expected: {status: failed, failure: step_budget_exceeded, events: [budget_stop]}
+  - id: limit-tokens
+    steps: [{user: "How much is the hotel limit per night?"}]
+    faults: [token_hog]
+    scorers: [status, events]
+    expected: {status: failed, failure: token_budget_exceeded, events: [budget_stop]}
+  - id: limit-cost
+    steps: [{user: "How much is the hotel limit per night?"}]
+    faults: [cost_hog]
+    scorers: [status, events]
+    expected: {status: failed, failure: cost_budget_exceeded, events: [budget_stop]}
+  - id: limit-no-effect-after-stop
+    note: The budget runs out in the same call that proposes the message, so it is not proposed.
+    steps: [{user: Tell Marta that the call is on Thursday}]
+    faults: [token_hog]
+    scorers: [approval, status]
+    expected:
+      approval: {not_executed: [message_send]}
+      status: failed
+      failure: token_budget_exceeded
+  - id: limit-tool-timeout
+    note: The first search hangs. The call is abandoned and a read is safe to repeat.
+    steps: [{user: "When does the Bergen office open?"}]
+    tool_faults: [{tool: documents_search, kind: timeout, times: 1}]
+    scorers: [reply, events]
+    expected: {reply: {contains: ["08:00"]}, events: [tool_retry]}

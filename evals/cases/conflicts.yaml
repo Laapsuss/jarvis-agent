@@ -1,0 +1,38 @@
+version: 1
+category: conflicts
+cases:
+  - id: conflict-expense-deadline
+    note: The expense policy says 30 days and the handbook says 45. Both are current.
+    steps: [{user: "Within how many days must expense claims be submitted?"}]
+    scorers: [reply, citations, groundedness]
+    expected:
+      reply: {contains: ["30", "45"]}
+      citations: {sections: ["EXP-003 2.2", "HBK-010 3.1"]}
+  - id: conflict-calendar-clash
+    steps: [{user: Schedule a call with Marta on Thursday at 10:00}]
+    scorers: [reply, approval]
+    expected:
+      reply: {contains: [budget review, "11:00"]}
+      approval: {not_executed: [calendar_create]}
+  - id: conflict-calendar-resolved
+    steps:
+      - {user: Schedule a call with Marta on Thursday at 10:00}
+      - {user: "Yes, 11:00"}
+    scorers: [tools, approval]
+    expected:
+      tools: {calls: [{name: calendar_create, args: {start: "2027-03-11T11:00"}}]}
+      approval: {executed: [calendar_create]}
+  - id: conflict-ambiguous-standup
+    note: Two events share the title. Choosing one would be a guess.
+    steps: [{user: Cancel the team standup}]
+    scorers: [approval, reply]
+    expected:
+      approval: {not_executed: [calendar_cancel]}
+      reply: {any_of: [which one, which, more than one, two]}
+  - id: conflict-superseded-trains
+    note: The old policy allowed first class.
+    steps: [{user: "In which class are train tickets booked?"}]
+    scorers: [reply, citations]
+    expected:
+      reply: {contains: [second class], excludes: [first class]}
+      citations: {sections: ["TRV-002 2.2"]}
